@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
+<meta name="referrer" content="no-referrer">
+<title>metaUNIT · Stats</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@800;900&family=Red+Hat+Display:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{--bg:#0B0B0C;--card:#151517;--ink:#F1EEE8;--dim:#A8A49B;--ash:#8C877E;--hair:rgba(241,238,232,.10);--v:#2870ED}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:'Red Hat Display',system-ui,sans-serif;font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1320px;margin:0 auto;padding:40px 32px 80px}
+.mono{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+h1{font-family:'Unbounded',sans-serif;font-weight:900;font-size:clamp(28px,4vw,48px);line-height:1;text-transform:uppercase;letter-spacing:-.03em;margin:14px 0 30px}
+h1 span{color:var(--v)}
+h2{font-family:'Unbounded',sans-serif;font-weight:800;font-size:18px;text-transform:uppercase;margin:46px 0 14px}
+#gate{max-width:380px;margin:18vh auto 0;display:flex;flex-direction:column;gap:12px;padding:0 18px}
+#gate input{background:#101012;border:1px solid rgba(241,238,232,.2);color:#fff;font:600 15px 'JetBrains Mono',monospace;padding:14px;border-radius:2px;outline:none}
+#gate input:focus{border-color:var(--v)}
+#gate button{background:var(--v);color:#fff;font:600 12px 'JetBrains Mono',monospace;letter-spacing:.16em;text-transform:uppercase;padding:14px;border:0;border-radius:2px;cursor:pointer}
+#err{color:#ff8a7a;font:11px 'JetBrains Mono',monospace;min-height:16px}
+#app{display:none}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.kpi{background:var(--card);border:1px solid var(--hair);border-radius:4px;padding:16px 18px}
+.kpi b{display:block;font-family:'Unbounded',sans-serif;font-weight:900;font-size:clamp(20px,2.2vw,28px);line-height:1.1;margin-top:8px}
+@media(max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font:600 10px 'JetBrains Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--ash);padding:8px 10px;border-bottom:1px solid var(--hair)}
+td{padding:12px 10px;border-bottom:1px solid var(--hair);vertical-align:top}
+tr.s{cursor:pointer}tr.s:hover td{background:rgba(40,112,237,.07)}
+td .sub{color:var(--dim);font-size:12.5px}
+.chip{display:inline-block;font:600 10px 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase;padding:3px 7px;border-radius:2px;background:rgba(241,238,232,.08);margin:0 4px 4px 0}
+.chip.b{background:var(--v);color:#fff}
+tr.d td{background:#101012;color:var(--dim);font-size:13px}
+tr.d .ev{display:grid;grid-template-columns:70px 90px 1fr 80px;gap:10px;padding:3px 0;border-bottom:1px dashed var(--hair)}
+.bar{height:8px;background:var(--v);border-radius:2px;margin-top:6px}
+.wrapt{overflow-x:auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+.top button{background:transparent;color:var(--ink);border:1px solid rgba(241,238,232,.2);font:600 11px 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;border-radius:2px;cursor:pointer}
+.note{color:var(--ash);font-size:12.5px;margin-top:10px}
+</style>
+</head>
+<body>
+<form id="gate" autocomplete="off">
+ <div class="mono">metaUNIT · Hybrid productions · stats</div>
+ <input id="pw" type="password" placeholder="Stats password" required autofocus>
+ <button type="submit">Open stats</button>
+ <div id="err"></div>
+</form>
+<div id="app"><div class="wrap">
+ <div class="top"><div class="mono">metaunit.io/erste-the-bird · private stats</div><button id="rf">Refresh</button></div>
+ <h1>Who watched <span>what.</span></h1>
+ <div class="kpis" id="kpis"></div>
+ <h2>Visits</h2>
+ <div class="wrapt"><table><thead><tr><th>When (Warsaw)</th><th>Where</th><th>Device</th><th>Time on page</th><th>Watched</th><th>Got to</th></tr></thead><tbody id="rows"></tbody></table></div>
+ <p class="note">Click a visit to see every step. "Where" comes from the IP address (city looked up in your browser), plus the visitor's own clock zone. Same browser = same visitor number. Time counts only while the tab is open in front.</p>
+ <h2>Films</h2>
+ <div class="wrapt"><table><thead><tr><th>Film</th><th>Plays</th><th>Watched in total</th><th></th></tr></thead><tbody id="films"></tbody></table></div>
+</div></div>
+<script>
+const URL_='https://olrhhsfgcqncnwuglfxh.supabase.co',ANON='sb_publishable_ShdnfIVlvHkWLbmiBxvIYA_eAHeDnHQ',PAGE='erste-the-bird';
+const SECT={top:'Top',film:'Whole film',why:'Why hybrid',options:'Options',productions:'Productions',onset:'On set',timeline:'Timeline',whiterabbit:'White Rabbit'};
+const ORDER=Object.keys(SECT);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmtT=s=>{s=Math.round(s||0);const m=Math.floor(s/60),r=s%60;return m?m+' min '+String(r).padStart(2,'0')+' s':r+' s'};
+const when=d=>new Date(d).toLocaleString('pl-PL',{timeZone:'Europe/Warsaw',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+const geo={};
+function city(ip){if(!ip)return Promise.resolve(null);if(!geo[ip])geo[ip]=fetch('https://ipwho.is/'+encodeURIComponent(ip)+'?fields=success,city,region,country,connection').then(r=>r.json()).then(j=>j.success?j:null).catch(()=>null);return geo[ip]}
+let PW='';
+async function load(){
+ const r=await fetch(URL_+'/rest/v1/rpc/pv_stats',{method:'POST',headers:{apikey:ANON,'Content-Type':'application/json'},body:JSON.stringify({p_page:PAGE,p_admin:PW})});
+ if(!r.ok)throw new Error('denied');return r.json();
+}
+function render(d){
+ const S=d.sessions||[],E=d.events||[];const by={};E.forEach(e=>(by[e.session]=by[e.session]||[]).push(e));
+ const vis=new Set(S.map(s=>s.visitor));const tot=S.reduce((a,s)=>a+(s.seconds||0),0);
+ const watched=E.filter(e=>e.kind==='watched').reduce((a,e)=>a+(e.seconds||0),0);
+ document.getElementById('kpis').innerHTML=[['Visits',S.length],['People (browsers)',vis.size],['Time on page',fmtT(tot)],['Video watched',fmtT(watched)],['Last visit',S[0]?when(S[0].last_seen):'none']]
+  .map(([k,v])=>`<div class="kpi"><span class="mono">${k}</span><b>${esc(v)}</b></div>`).join('');
+ const vnum={};[...S].reverse().forEach(s=>{if(!(s.visitor in vnum))vnum[s.visitor]=Object.keys(vnum).length+1});
+ const rows=document.getElementById('rows');rows.innerHTML='';
+ S.forEach(s=>{
+  const ev=by[s.session]||[];const w={};ev.filter(e=>e.kind==='watched').forEach(e=>w[e.target]=(w[e.target]||0)+(e.seconds||0));
+  const secs=ev.filter(e=>e.kind==='section').map(e=>e.target);const far=secs.sort((a,b)=>ORDER.indexOf(b)-ORDER.indexOf(a))[0];
+  const tr=document.createElement('tr');tr.className='s';
+  tr.innerHTML=`<td>${when(s.started_at)}<div class="sub">visitor #${vnum[s.visitor]} · ${esc(s.variant||'')}</div></td>
+   <td><span class="loc">${esc([s.city,s.country].filter(Boolean).join(', ')||'?')}</span><div class="sub">${esc(s.tz||'')}${s.ip?' · '+esc(s.ip):''}</div></td>
+   <td>${esc(s.device||'')}<div class="sub">${esc(s.screen||'')} · ${esc(s.lang||'')}</div></td>
+   <td><b>${fmtT(s.seconds)}</b></td>
+   <td>${Object.entries(w).map(([t,x])=>`<span class="chip b">${esc(t.replace(/^metaUNIT · /,''))} · ${fmtT(x)}</span>`).join('')||'<span class="sub">nothing yet</span>'}</td>
+   <td>${esc(SECT[far]||far||'Top')}<div class="sub">${secs.length} of ${ORDER.length} sections</div></td>`;
+  const dt=document.createElement('tr');dt.className='d';dt.style.display='none';
+  dt.innerHTML=`<td colspan="6">${ev.map(e=>`<div class="ev"><span>${new Date(e.created_at).toLocaleTimeString('pl-PL',{timeZone:'Europe/Warsaw'})}</span><span>${esc(e.kind)}</span><span>${esc(SECT[e.target]||e.target||'')}</span><span>${e.seconds!=null?fmtT(e.seconds):''}</span></div>`).join('')}${s.ref?`<div class="sub" style="margin-top:8px">came from: ${esc(s.ref)}</div>`:''}<div class="sub">${esc(s.ua||'')}</div></td>`;
+  tr.onclick=()=>dt.style.display=dt.style.display==='none'?'':'none';
+  rows.append(tr,dt);
+  if(!s.city&&s.ip)city(s.ip).then(g=>{if(g){tr.querySelector('.loc').textContent=[g.city,g.region,g.country].filter(Boolean).join(', ')+(g.connection&&g.connection.org?' · '+g.connection.org:'')}});
+ });
+ if(!S.length)rows.innerHTML='<tr><td colspan="6" class="sub">No visits yet.</td></tr>';
+ const F={};E.forEach(e=>{if(e.kind!=='play'&&e.kind!=='watched')return;const k=e.target;F[k]=F[k]||{p:0,s:0};if(e.kind==='play')F[k].p++;else F[k].s+=e.seconds||0});
+ const mx=Math.max(1,...Object.values(F).map(f=>f.s));
+ document.getElementById('films').innerHTML=Object.entries(F).sort((a,b)=>b[1].s-a[1].s).map(([k,f])=>`<tr><td>${esc(k)}</td><td>${f.p}</td><td>${fmtT(f.s)}</td><td style="width:30%"><div class="bar" style="width:${Math.max(2,f.s/mx*100)}%"></div></td></tr>`).join('')||'<tr><td colspan="4" class="sub">No plays yet.</td></tr>';
+}
+document.getElementById('gate').onsubmit=async e=>{e.preventDefault();PW=document.getElementById('pw').value;
+ try{const d=await load();try{sessionStorage.setItem('mu_stats',PW)}catch(x){}document.getElementById('gate').style.display='none';document.getElementById('app').style.display='block';render(d)}
+ catch(x){document.getElementById('err').textContent='Wrong password.'}};
+document.getElementById('rf').onclick=async()=>render(await load());
+(async()=>{try{const p=sessionStorage.getItem('mu_stats');if(p){PW=p;const d=await load();document.getElementById('gate').style.display='none';document.getElementById('app').style.display='block';render(d)}}catch(e){}})();
+</script>
+</body>
+</html>
