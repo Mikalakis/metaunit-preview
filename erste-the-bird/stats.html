@@ -54,9 +54,11 @@ tr.d .ev{display:grid;grid-template-columns:70px 90px 1fr 80px;gap:10px;padding:
  <div class="top"><div class="mono">metaunit.io/erste-the-bird · private stats</div><button id="rf">Refresh</button></div>
  <h1>Who watched <span>what.</span></h1>
  <div class="kpis" id="kpis"></div>
+ <h2>People</h2>
+ <div class="wrapt"><table><thead><tr><th>Name</th><th>Where</th><th>Visits</th><th>Time on page</th><th>Video watched</th><th>Last visit</th></tr></thead><tbody id="people"></tbody></table></div>
  <h2>Visits</h2>
- <div class="wrapt"><table><thead><tr><th>When (Warsaw)</th><th>Where</th><th>Device</th><th>Time on page</th><th>Watched</th><th>Got to</th></tr></thead><tbody id="rows"></tbody></table></div>
- <p class="note">Click a visit to see every step. "Where" comes from the IP address (city looked up in your browser), plus the visitor's own clock zone. Same browser = same visitor number. Time counts only while the tab is open in front.</p>
+ <div class="wrapt"><table><thead><tr><th>Who · when (Warsaw)</th><th>Where</th><th>Device</th><th>Time on page</th><th>Watched</th><th>Got to</th></tr></thead><tbody id="rows"></tbody></table></div>
+ <p class="note">Click a visit to see every step. "Where" comes from the IP address (city looked up in your browser), plus the visitor's own clock zone. People are grouped by the name typed at the door; without a name, by browser. Time counts only while the tab is open in front.</p>
  <h2>Films</h2>
  <div class="wrapt"><table><thead><tr><th>Film</th><th>Plays</th><th>Watched in total</th><th></th></tr></thead><tbody id="films"></tbody></table></div>
 </div></div>
@@ -76,9 +78,12 @@ async function load(){
 }
 function render(d){
  const S=d.sessions||[],E=d.events||[];const by={};E.forEach(e=>(by[e.session]=by[e.session]||[]).push(e));
- const vis=new Set(S.map(s=>s.visitor));const tot=S.reduce((a,s)=>a+(s.seconds||0),0);
+ const nameOf={};E.forEach(e=>{if(e.kind==='name'&&e.target)nameOf[e.session]=e.target});
+ const vname={};[...S].reverse().forEach(s=>{if(nameOf[s.session])vname[s.visitor]=nameOf[s.session]});
+ const who=s=>nameOf[s.session]||vname[s.visitor]||'';
+ const vis=new Set(S.map(s=>who(s)||s.visitor));const tot=S.reduce((a,s)=>a+(s.seconds||0),0);
  const watched=E.filter(e=>e.kind==='watched').reduce((a,e)=>a+(e.seconds||0),0);
- document.getElementById('kpis').innerHTML=[['Visits',S.length],['People (browsers)',vis.size],['Time on page',fmtT(tot)],['Video watched',fmtT(watched)],['Last visit',S[0]?when(S[0].last_seen):'none']]
+ document.getElementById('kpis').innerHTML=[['Visits',S.length],['People',vis.size],['Time on page',fmtT(tot)],['Video watched',fmtT(watched)],['Last visit',S[0]?when(S[0].last_seen):'none']]
   .map(([k,v])=>`<div class="kpi"><span class="mono">${k}</span><b>${esc(v)}</b></div>`).join('');
  const vnum={};[...S].reverse().forEach(s=>{if(!(s.visitor in vnum))vnum[s.visitor]=Object.keys(vnum).length+1});
  const rows=document.getElementById('rows');rows.innerHTML='';
@@ -86,7 +91,7 @@ function render(d){
   const ev=by[s.session]||[];const w={};ev.filter(e=>e.kind==='watched').forEach(e=>w[e.target]=(w[e.target]||0)+(e.seconds||0));
   const secs=ev.filter(e=>e.kind==='section').map(e=>e.target);const far=secs.sort((a,b)=>ORDER.indexOf(b)-ORDER.indexOf(a))[0];
   const tr=document.createElement('tr');tr.className='s';
-  tr.innerHTML=`<td>${when(s.started_at)}<div class="sub">visitor #${vnum[s.visitor]} · ${esc(s.variant||'')}</div></td>
+  tr.innerHTML=`<td><b>${esc(who(s)||'no name')}</b><div class="sub">${when(s.started_at)} · browser #${vnum[s.visitor]} · ${esc(s.variant||'')}</div></td>
    <td><span class="loc">${esc([s.city,s.country].filter(Boolean).join(', ')||'?')}</span><div class="sub">${esc(s.tz||'')}${s.ip?' · '+esc(s.ip):''}</div></td>
    <td>${esc(s.device||'')}<div class="sub">${esc(s.screen||'')} · ${esc(s.lang||'')}</div></td>
    <td><b>${fmtT(s.seconds)}</b></td>
@@ -99,6 +104,13 @@ function render(d){
   if(!s.city&&s.ip)city(s.ip).then(g=>{if(g){tr.querySelector('.loc').textContent=[g.city,g.region,g.country].filter(Boolean).join(', ')+(g.connection&&g.connection.org?' · '+g.connection.org:'')}});
  });
  if(!S.length)rows.innerHTML='<tr><td colspan="6" class="sub">No visits yet.</td></tr>';
+ const P={};S.forEach(s=>{const k=who(s)||('browser #'+vnum[s.visitor]);const p=P[k]=P[k]||{n:0,s:0,w:0,last:s.last_seen,ip:s.ip,c:s.country,tz:s.tz,named:!!who(s)};p.n++;p.s+=s.seconds||0;
+  (by[s.session]||[]).forEach(e=>{if(e.kind==='watched')p.w+=e.seconds||0});if(s.last_seen>p.last)p.last=s.last_seen});
+ const pb=document.getElementById('people');pb.innerHTML='';
+ Object.entries(P).sort((a,b)=>b[1].last<a[1].last?-1:1).forEach(([k,p])=>{const tr=document.createElement('tr');
+  tr.innerHTML=`<td><b>${esc(k)}</b></td><td><span class="loc">${esc(p.c||'?')}</span><div class="sub">${esc(p.tz||'')}</div></td><td>${p.n}</td><td>${fmtT(p.s)}</td><td>${fmtT(p.w)}</td><td>${when(p.last)}</td>`;pb.append(tr);
+  if(p.ip)city(p.ip).then(g=>{if(g)tr.querySelector('.loc').textContent=[g.city,g.country].filter(Boolean).join(', ')})});
+ if(!Object.keys(P).length)pb.innerHTML='<tr><td colspan="6" class="sub">No visits yet.</td></tr>';
  const F={};E.forEach(e=>{if(e.kind!=='play'&&e.kind!=='watched')return;const k=e.target;F[k]=F[k]||{p:0,s:0};if(e.kind==='play')F[k].p++;else F[k].s+=e.seconds||0});
  const mx=Math.max(1,...Object.values(F).map(f=>f.s));
  document.getElementById('films').innerHTML=Object.entries(F).sort((a,b)=>b[1].s-a[1].s).map(([k,f])=>`<tr><td>${esc(k)}</td><td>${f.p}</td><td>${fmtT(f.s)}</td><td style="width:30%"><div class="bar" style="width:${Math.max(2,f.s/mx*100)}%"></div></td></tr>`).join('')||'<tr><td colspan="4" class="sub">No plays yet.</td></tr>';
