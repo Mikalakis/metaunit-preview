@@ -33,7 +33,8 @@ html.busy .g{opacity:.35}
 <p class="e" id="e" role="status"></p>
 </main>
 <script>
-const ENC={"salt":"0LBOxRfMnQKPOhSxdeZuyw==","it":210000,"iv":"LuCmFeYE6KsNwHzf","ct":"r2oGyFBIAUYMXaxiR8LXS5Cq","ids":["c11","gpt9","gpt7","gpt7o","gpt1","gpt2","gpt3","blist"],"def":"c11","ver":"mxtgof3d"};
+(()=>{
+const ENC={"salt":"o/YBfRMZoSUYBOyvLiQnWg==","it":210000,"iv":"mN0wrnZaVoOfUbwe","ct":"QBJAGZ3/LTIagmHnus/g5lSQ","ids":["gpt12a","gpt12b","c11","gpt9","gpt7","gpt7o","gpt1","gpt2","gpt3","blist"],"def":"c11","ver":"mxxyvhhh"};
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const want=(()=>{const v=new URLSearchParams(location.search).get("v");return ENC.ids.includes(v)?v:ENC.def})();
 async function derive(pw){
@@ -43,26 +44,58 @@ async function derive(pw){
   return key;
 }
 async function load(key,id){
-  const r=await fetch("v/"+id+".bin?"+ENC.ver);if(!r.ok)throw new Error("net");
+  const r=await fetch("v9/"+id+".bin?"+ENC.ver);if(!r.ok)throw new Error("net");
   const buf=await r.arrayBuffer();
   const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:buf.slice(0,12)},key,buf.slice(12));
   return new TextDecoder().decode(pt);
 }
-function show(html){document.open();document.write(html);document.close();}
+function show(html,key){
+  document.open();document.write(html);document.close();
+  // Przejścia w jednej karcie. Klucz żyje wyłącznie w pamięci, do odświeżenia.
+  const switcher=document.getElementById("chrust-vs");
+  async function change(id,url){
+    if(!ENC.ids.includes(id))return;
+    if(switcher)switcher.style.pointerEvents="none";
+    try{
+      const next=await load(key,id);
+      if(url)history.pushState(null,"",url);
+      document.documentElement.style.scrollBehavior="auto";
+      window.scrollTo(0,0);
+      show(next,key);
+    }catch(_){location.assign(url||location.href)}
+  }
+  if(switcher)document.addEventListener("keydown",ev=>{
+    if(ev.key.toLowerCase()!=="p"||ev.metaKey||ev.altKey||ev.ctrlKey||ev.repeat||document.querySelector("dialog[open]"))return;
+    const here=switcher.querySelector("a[aria-current]")?.getAttribute("href");
+    if(here==="?v=gpt12a"||here==="?v=gpt12b")switcher.querySelector(here==="?v=gpt12a"?'a[href="?v=gpt12b"]':'a[href="?v=gpt12a"]').click();
+  });
+  if(switcher)switcher.addEventListener("click",ev=>{
+    const a=ev.target.closest("a");
+    if(!a||ev.metaKey||ev.altKey||ev.ctrlKey||ev.shiftKey||ev.button!==0)return;
+    const url=new URL(a.href);
+    const id=url.searchParams.get("v");
+    if(!ENC.ids.includes(id))return;
+    ev.preventDefault();change(id,url);
+  });
+  const here=new URLSearchParams(location.search).get("v")||ENC.def;
+  window.addEventListener("popstate",()=>{
+    const next=new URLSearchParams(location.search).get("v")||ENC.def;
+    if(next!==here) change(next,null);
+  });
+}
 const f=document.getElementById("f"),p=document.getElementById("p"),b=document.getElementById("b"),e=document.getElementById("e");
-async function go(pw,remember){
+async function go(pw){
   const key=await derive(pw);
-  if(remember){try{sessionStorage.setItem("chrust_pw",pw)}catch(_){}}
+  p.value="";
   document.documentElement.classList.add("busy");e.textContent="Ładuję…";
-  try{show(await load(key,want))}catch(_){document.documentElement.classList.remove("busy");e.textContent="Nie udało się wczytać strony. Odśwież.";}
+  try{show(await load(key,want),key)}catch(_){document.documentElement.classList.remove("busy");e.textContent="Nie udało się wczytać strony. Odśwież.";}
 }
 f.onsubmit=async ev=>{
   ev.preventDefault();if(!p.value)return;
   b.disabled=true;e.textContent="";
-  try{await go(p.value,true)}catch(_){e.textContent="Nieprawidłowe hasło.";b.disabled=false;p.select();}
+  try{await go(p.value)}catch(_){e.textContent="Nieprawidłowe hasło.";b.disabled=false;p.select();}
 };
-(async()=>{let s=null;try{s=sessionStorage.getItem("chrust_pw")}catch(_){}
-  if(s){try{await go(s,false)}catch(_){try{sessionStorage.removeItem("chrust_pw")}catch(__){}}}})();
+})();
 </script>
 </body>
 </html>
