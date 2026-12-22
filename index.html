@@ -20,7 +20,7 @@
 <meta name="twitter:description" content="A director-led AI unit for film and advertising. We don't replace artists — we expand what they can do.">
 <meta name="twitter:image" content="https://metaunit.io/assets/img/og-metaunit.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800;900&family=Red+Hat+Display:wght@300;400;500;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@300;400;500;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
 <noscript><style>.rev{opacity:1 !important}</style></noscript>
 <style>
 :root{--bg:#0B0B0C;--bg2:#101012;--card:#151517;--ink:#F1EEE8;--dim:#A8A49B;--faint:#8C877E;
@@ -340,8 +340,8 @@ footer .ai-note{color:#d4d4d8;font-size:11px;text-align:center;letter-spacing:.1
 .c-blue{--sec:var(--blue);--sec-ink:var(--paper)}
 .c-pink{--sec:var(--pink);--sec-ink:var(--night)}
 .c-sun{--sec:var(--sun);--sec-ink:var(--night)}
-/* 1. Typografia: Unbounded = wielkie linie, Red Hat Display = tekst, JetBrains Mono = labele */
-.hero h1,.contact h2,.shead h2,.mani-lead,.eco-lead,.tools-lead,.climax h3,.contact-lead2{font-family:'Unbounded','Red Hat Display',sans-serif;font-weight:800;letter-spacing:-.03em}
+/* 1. Typografia: Red Hat Display = wszystko, JetBrains Mono = labele */
+.hero h1,.contact h2,.shead h2,.mani-lead,.eco-lead,.tools-lead,.climax h3,.contact-lead2{font-family:'Red Hat Display',system-ui,sans-serif;font-weight:800;letter-spacing:-.03em}
 .hero h1{font-weight:900;font-size:clamp(38px,8.3vw,122px);line-height:.96;letter-spacing:-.04em}
 .contact h2{font-weight:900;font-size:clamp(34px,6.4vw,100px);line-height:.98;letter-spacing:-.04em}
 .shead h2{font-size:clamp(24px,3.3vw,44px);line-height:1.08;max-width:22ch}
@@ -398,7 +398,7 @@ em.mk{font-style:normal;background:var(--sec);color:var(--sec-ink);padding:.04em
 .tl:not(:nth-child(4n+1)){padding-left:24px}
 .tl .n{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:10px;letter-spacing:.2em;margin-bottom:14px}
 .tl h5{font-family:'Red Hat Display',system-ui,sans-serif;font-weight:700;font-size:21px;letter-spacing:-.02em;color:var(--ink);line-height:1.1;margin:0 0 9px}
-.tl h5 b{font-family:'Unbounded',sans-serif;font-weight:800;font-size:.86em;letter-spacing:-.02em}
+.tl h5 b{font-family:'Red Hat Display',system-ui,sans-serif;font-weight:800;font-size:.86em;letter-spacing:-.02em}
 .tl p{font-size:13.5px;color:var(--dim);line-height:1.5}
 .tl:hover h5 b{color:var(--sec)}
 @media(max-width:980px){.toolgrid{grid-template-columns:1fr 1fr}.tl:nth-child(2n){border-right:none}.tl:nth-child(4n+3){padding-left:0;border-right:1px solid var(--hair)}.tl:nth-child(4n+1){padding-left:0}}
@@ -420,11 +420,72 @@ em.mk{position:relative;z-index:-1}
 .idea .wrap,.mani .wrap,.eco .wrap,.tools .wrap,#work .shead{position:relative;z-index:0}
 @media(max-width:760px){.climax .tagline{white-space:normal;line-height:1.7}}
 
+
+/* ============ KOLOR v2 (2026-12-22): prostszy font, pelne bloki, wiele kolorow naraz ============ */
+.hero h1,.contact h2{font-weight:900;letter-spacing:-.045em}
+.hero h1{font-size:clamp(56px,11vw,168px);line-height:1}
+.contact h2{font-size:clamp(46px,8.4vw,132px);line-height:1.06}
+.shead h2,.mani-lead,.eco-lead,.tools-lead{font-weight:900;font-size:clamp(30px,4.2vw,56px);letter-spacing:-.035em;line-height:1.28}
+.climax h3{font-weight:900;font-size:clamp(27px,3.1vw,42px);letter-spacing:-.03em;line-height:1.34}
+.contact-lead2{font-weight:900;font-size:clamp(23px,3.2vw,42px);letter-spacing:-.03em;line-height:1.36}
+/* slowo na kolorowym bloku zamiast kolorowego tekstu */
+.hero h1 .d{display:inline-block;background:var(--sun);color:var(--night);padding:0 .12em .09em;line-height:1.02}
+.climax h3 em,.contact-lead2 em,.shead h2 em:not(.mk),.c-pink .shead h2 em:not(.mk){background:var(--sec);color:var(--sec-ink);padding:.02em .18em .06em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.climax h3 em{background:var(--sun);color:var(--night)}
+.contact-lead2 em{background:var(--volt);color:var(--night)}
+.contact h2 em.mk{color:var(--sec-ink);z-index:auto;padding:0 .12em .08em}
+.climax .tagline{color:var(--paper)}
+/* humans: kazde slowo w innym kolorze */
+.human-line{line-height:1.42}
+.human-line em{padding:0 .14em .04em;background:var(--sun);color:var(--night)}
+.human-line em:nth-of-type(4n+2){background:var(--pink)}
+.human-line em:nth-of-type(4n+3){background:var(--blue);color:var(--paper)}
+.human-line em:nth-of-type(4n){background:var(--volt)}
+.human-line b em{background:var(--blue);color:var(--paper)}
+/* probniki: pelne kafle koloru (jak plansza palety w Colour Play) */
+.specbar{border-top:none;gap:0;padding-top:12px}
+.specbar .spec{padding:18px 20px 20px;background:var(--blue)}
+.specbar .spec .k,.specbar .spec .v{color:var(--paper)}
+.specbar .spec .v{font-weight:700;font-size:15px}
+.specbar .spec:nth-child(2){background:var(--pink)}
+.specbar .spec:nth-child(3){background:var(--volt)}
+.specbar .spec:nth-child(n+2) .k,.specbar .spec:nth-child(n+2) .v{color:var(--night)}
+.toolgrid{border-top:none;gap:0;margin-top:14px}
+#tools .tl{border:none;padding:22px 22px 24px;min-height:210px;display:flex;flex-direction:column;background:var(--k);color:var(--ki)}
+#tools .tl .n,#tools .tl h5,#tools .tl h5 b,#tools .tl p{color:var(--ki)}
+#tools .tl h5{margin-top:auto;font-weight:500;font-size:27px;letter-spacing:-.035em}
+#tools .tl h5 b{font-weight:900;font-size:1em;letter-spacing:-.03em}
+#tools .tl p{font-weight:500;font-size:14.5px;min-height:3em}
+.tl:nth-child(1),.tl:nth-child(6),.pr:nth-child(2),.pr:nth-child(6){--k:var(--pink);--ki:var(--night)}
+.tl:nth-child(2),.tl:nth-child(5),.pr:nth-child(4){--k:var(--volt);--ki:var(--night)}
+.tl:nth-child(3),.tl:nth-child(8),.pr:nth-child(1),.pr:nth-child(5){--k:var(--blue);--ki:var(--paper)}
+.tl:nth-child(4),.tl:nth-child(7),.pr:nth-child(3){--k:var(--sun);--ki:var(--night)}
+.prin{gap:0;background:none;border:none;border-radius:0}
+.prin .pr,.prin .pr:hover{background:var(--k);border-top:none}
+.prin .pr h4,.prin .pr p{color:var(--ki)}
+.prin .pr h4{font-weight:900;font-size:25px;letter-spacing:-.03em}
+.prin .pr p{font-weight:500;font-size:15px}
+.prin .pr .n{background:none;color:var(--ki);padding:0}
+.pipe{border-top:none}
+.pipe .st{border-top:12px solid var(--volt)}
+.pipe .st:nth-child(4n+2){border-top-color:var(--blue)}
+.pipe .st:nth-child(4n+3){border-top-color:var(--pink)}
+.pipe .st:nth-child(4n){border-top-color:var(--sun)}
+.pipe .st .n{color:var(--paper)}
+.strip4{height:16px}
+/* naklejka na karcie Erste */
+.sticker{position:absolute;top:26px;left:22px;z-index:4;background:var(--volt);color:var(--night);font-weight:900;font-size:19px;letter-spacing:-.02em;line-height:1;padding:11px 15px 12px;transform:rotate(-4deg);box-shadow:0 8px 24px rgba(0,0,0,.35)}
+@media(max-width:760px){.sticker{font-size:14px;padding:8px 11px 9px;top:16px;left:14px}.specbar{grid-template-columns:1fr}.specbar .spec{padding:12px 16px 13px}#tools .tl{min-height:150px}}
+/* poprawki v2 */
+.pipe .st{border-right:none}
+.climax h3 em,.contact-lead2 em,.shead h2 em:not(.mk){position:relative;z-index:-1}
+#caps .shead,.climax h3,.contact-lead2{position:relative;z-index:0}
+@media(max-width:760px){.human-line{text-align:left}.film.w12 .finfo h3{font-size:19px}.film .finfo{left:14px;right:14px;bottom:12px}}
 </style></head>
 <body>
 <div class="ai-badge" role="note" aria-label="All video and imagery on this site are AI-generated"><i></i><span class="l">All video &amp; imagery on this site is AI-generated</span><span class="s">AI-generated content</span></div>
 <nav class="nav"><div class="nav-in">
-  <a href="#" class="logo" aria-label="metaUNIT"><img src="assets/brand/logo.svg" alt="metaUNIT" width="131" height="19"></a>
+  <a href="#" class="logo" aria-label="metaUNIT"><img src="assets/brand/logo_pink.svg" alt="metaUNIT" width="131" height="19"></a>
   <div class="nav-links"><a href="#work">Work</a><a href="#tools">Tools</a><a href="#ecosystem">Ecosystem</a><a href="#manifesto">Manifesto</a><a href="#caps">Capabilities</a><a href="#contact">Contact</a></div>
   <a href="#contact" class="nav-cta">Let's talk</a>
 </div></nav>
@@ -457,7 +518,7 @@ em.mk{position:relative;z-index:-1}
   <p class="idea-body">We bring the same people into a new process: DoPs, production designers, costume designers, producers — and add AI to the craft they already have. We don't compete with post houses or production companies. We complete the process, so every stage of production belongs to the people most competent to run it.</p>
 </div></section>
 
-<section class="featured-top c-blue"><div class="wrap"><div class="films"><article class="film w12" onclick="openLB('assets/full/erste_oki.mp4','Erste · OKI — The Bird')"><span class="feat">New · Teaser</span><span class="watch">▶ Watch film</span><img loading="lazy" decoding="async" class="pf" src="assets/films/erste_oki.jpg" alt="Erste OKI — The Bird, teaser 15s, full-generative AI film by metaUNIT"><video muted loop playsinline preload="none" onmouseenter="this.play()" onmouseleave="this.pause();this.currentTime=0"><source src="assets/films/erste_oki.mp4" type="video/mp4"></video><div class="finfo"><h3>Erste <span style='color:var(--dim);font-weight:400'>— OKI · The Bird</span></h3><div class="cred"><span><b>Client</b>Erste</span><span><b>AI</b>metaUNIT</span></div></div></article></div></div></section>
+<section class="featured-top c-blue"><div class="wrap"><div class="films"><article class="film w12" onclick="openLB('assets/full/erste_oki.mp4','Erste · OKI — The Bird')"><span class="sticker">Newest release</span><span class="watch">▶ Watch film</span><img loading="lazy" decoding="async" class="pf" src="assets/films/erste_oki_v2.jpg" alt="Erste OKI — The Bird, teaser 15s, full-generative AI film by metaUNIT"><video muted loop playsinline preload="none" onmouseenter="this.play()" onmouseleave="this.pause();this.currentTime=0"><source src="assets/films/erste_oki.mp4" type="video/mp4"></video><div class="finfo"><h3>Erste <span style='color:var(--dim);font-weight:400'>— OKI · The Bird</span></h3><div class="cred"><span><b>Client</b>Erste</span><span><b>AI</b>metaUNIT</span></div></div></article></div></div></section>
 
 <section class="posband c-sun"><div class="wrap">
   <div class="pos-top"><span class="lab">The real people behind the tool</span><span class="pos-tag">Your people — powered by AI</span></div>
@@ -537,9 +598,9 @@ em.mk{position:relative;z-index:-1}
   </div>
 </div></section>
 
-<section id="contact" class="contact c-volt"><div class="bg"></div><div class="wrap contact-in">
+<section id="contact" class="contact c-pink"><div class="bg"></div><div class="wrap contact-in">
   <span class="lab">Contact</span>
-  <h2>Have a brief?</h2>
+  <h2>Have a <em class="mk">brief?</em></h2>
   <p class="contact-lead2">Bring us the brief. <em>We'll bring the unit.</em></p>
   <p class="contact-phil">We share our tools, our process and what we learn — because the industry gets better when nobody builds it alone.</p>
   <div class="contact-row">
@@ -549,7 +610,7 @@ em.mk{position:relative;z-index:-1}
 </div></section>
 
 <footer><div class="strip4" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="wrap" style="padding-bottom:14px"><div class="ai-note">All video and graphic materials on this site are AI-generated — created with generative AI by metaUNIT.</div></div><div class="wrap foot">
-  <span class="logo"><img src="assets/brand/logo.svg" alt="metaUNIT" width="110" height="16"></span>
+  <span class="logo"><img src="assets/brand/logo_pink.svg" alt="metaUNIT" width="110" height="16"></span>
   <span>UNIT leads in META times.</span>
   <span>© 2026 · Warszawa</span>
 </div></footer>
